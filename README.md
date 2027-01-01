@@ -51,6 +51,29 @@ docker compose down
 | `autopcr_result` | `/app/result` | 任务执行结果 |
 | `autopcr_log` | `/app/log` | 应用日志 |
 
+### 使用自己的镜像
+
+在原来的 Compose 项目目录里修改 `.env` 中的 `AUTOPCR_IMAGE`。首次部署才需要复制 `.env.example`。切换镜像会沿用同一项目的命名卷，请勿执行 `docker compose down -v`，该命令会删除卷。
+
+**在部署机上构建**。将 `.env` 中的镜像设为 `AUTOPCR_IMAGE=autopcr:local`，在源码根目录执行以下命令。每次修改代码后重复执行即可。构建时会从 GitHub 下载前端资源。
+
+```bash
+docker build -t autopcr:local .
+docker compose up -d --pull never
+```
+
+**用 GitHub Actions 构建并在服务器拉取**。在自己的仓库中启用 Actions，推送到 `dev` 或在该分支手动运行 `Build And Push Docker Image`。工作流会构建 `linux/amd64` 和 `linux/arm64`，并发布到 GitHub Container Registry（GHCR）。`dev` 分支发布 `:dev` 标签，`main` 分支发布 `:latest` 标签。
+
+构建成功后，在服务器的 `.env` 中设置 `AUTOPCR_IMAGE=ghcr.io/<用户名或组织名>/autopcr:dev`，将占位符替换成小写的仓库所有者名称。私有镜像需要先用有读取权限的账号执行 `docker login ghcr.io`。每次更新时执行以下命令。
+
+```bash
+docker compose config --images
+docker compose pull autopcr
+docker compose up -d
+```
+
+如需固定版本，可将 `:dev` 换成该次构建生成的 `:dev-日期-时间-提交短哈希` 标签。删除 `AUTOPCR_IMAGE` 配置并重新拉取、启动即可恢复上游镜像。
+
 ## 配置
 
 所有配置均可通过环境变量控制，Docker 部署时在 `.env` 文件中设置即可，参见 `.env.example`。
@@ -69,6 +92,7 @@ docker compose down
 
 | 环境变量 | 描述 | 默认值 |
 |---------|------|--------|
+| AUTOPCR_IMAGE | Compose 启动的镜像 | ghcr.io/cc004/autopcr:latest |
 | HOST_PORT | 宿主机映射端口 | 13200 |
 | TZ | 容器时区 | Asia/Shanghai |
 | RESTART_POLICY | 容器重启策略 | unless-stopped |
@@ -84,7 +108,7 @@ docker compose down
 
 ## Github Action（打包镜像仅适用于HTTP服务器模式）
 打包镜像默认推送到[ghcr](https://ghcr.io),如需推送到[dockerhub](https://hub.docker.com)需要执行以下步骤
-- 添加变量`DOKCKERHUB_IMAGE_NAME`用于推送到dockerhub镜像名称,例如autopcr/autopcr
+- 添加变量`DOCKERHUB_IMAGE_NAME`用于推送到dockerhub镜像名称,例如autopcr/autopcr
 - 添加机密`DOCKERHUB_USERNAME`和`DOCKERHUB_TOKEN`用于推送到dockerhub的身份验证
 
 ## 使用 pixi

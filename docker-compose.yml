@@ -1,6 +1,6 @@
 services:
   autopcr:
-    image: ghcr.io/cc004/autopcr:latest
+    image: ${AUTOPCR_IMAGE:-ghcr.io/cc004/autopcr:latest}
     container_name: autopcr
     restart: ${RESTART_POLICY:-unless-stopped}
     ports:

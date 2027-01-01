@@ -1,3 +1,18 @@
-.vscode/
-.github/
-.dockerignore
+# Only send application files to the builder. Keep .env, Git and user data out.
+*
+!requirements.txt
+!LICENSE
+!_download_web.py
+!_download_data.py
+!_httpserver_test.py
+!server.py
+!jjc_server.py
+!autopcr/
+!data/
+
+**/__pycache__/
+**/.DS_Store
+**/*.log
+autopcr/http_server/config/
+autopcr/http_server/ClientApp/
+autopcr/http_server/client_version

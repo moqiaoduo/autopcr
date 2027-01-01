@@ -44,7 +44,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends tzdata && \
     cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
     echo "Asia/Shanghai" > /etc/timezone && \
-    rm -rf /var/lib/apt-get/lists/*
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -54,8 +54,8 @@ COPY --from=builder /usr/local/lib/python3.10/site-packages /usr/local/lib/pytho
 # 复制项目代码
 COPY . .
 
-# 预下载或执行可能会生成大的临时文件的步骤
-RUN python3 _download_web.py || (echo "Failed to download web file" && exit 1)
+# 初始化空目录，避免将本地账号数据复制进镜像
+RUN mkdir -p cache/token result log && python3 _download_web.py
 
 EXPOSE 13200
 
