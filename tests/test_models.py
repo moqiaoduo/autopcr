@@ -2,6 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
+from autopcr.core.datamgr import datamgr
 from autopcr.core.pcrclient import pcrclient
 from autopcr.db.models import Base
 from autopcr.model import common, requests, responses
@@ -12,6 +13,13 @@ from autopcr.module.modules.gacha import monthly_gacha
 
 
 class ModelTests(unittest.TestCase):
+    def test_talent_quest_limit_already_includes_campaign(self):
+        manager = Mock()
+        manager.settings.talent_quest.daily_clear_limit_count = 6
+        manager.get_campaign_times.return_value = 3
+        self.assertEqual(datamgr.get_quest_daily_limit(manager, 81001001), 6)
+        manager.get_campaign_times.assert_not_called()
+
     def test_request_routes_and_response_types(self):
         routes = set()
         for name, cls in vars(requests).items():

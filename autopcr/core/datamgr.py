@@ -172,8 +172,8 @@ class datamgr(BaseModel, Component[apiclient]):
         if db.is_abyss_quest(quest):
             return self.settings.abyss.daily_clear_limit_count
         if db.is_talent_quest(quest):
-            base = self.settings.talent_quest.daily_clear_limit_count
-            category = eCampaignCategory.CHALLENGE_NUM_TALENT_QUEST
+            # 深域的服务端上限已包含次数庆典加成。
+            return self.settings.talent_quest.daily_clear_limit_count
         else:
             base = db.quest_info[quest].daily_limit
             if db.is_hard_quest(quest):
